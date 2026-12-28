@@ -42,7 +42,7 @@ def prep(run_dir: Path) -> None:
     html = GCS_SRC.sub(lambda m: Path(m.group(1)).stem + ".jpg", html)
     (local / "gallery.html").write_text(html, encoding="utf-8")
 
-    import pypdfium2 as pdfium  # ty: ignore[unresolved-import]  # uv run --with pypdfium2
+    import pypdfium2 as pdfium  # ty: ignore[import-not-found]  # uv run --with pypdfium2
 
     raw = run_dir.parent / "raw"
     raw.mkdir(exist_ok=True)
