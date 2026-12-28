@@ -3021,7 +3021,7 @@ classifier call and wait ~1 s for the lookup.
 ## Eval CI (WIF)
 
 `.github/workflows/adk-eval.yml` runs the end-to-end `adk eval` suites (trend_scout,
-creative_agent; serialized) **nightly at 01:17 PST / 02:17 PDT** (cron `17 9 * * *` UTC,
+creative_agent, interactive_creative; serialized) **nightly at 01:17 PST / 02:17 PDT** (cron `17 9 * * *` UTC,
 plus an off-hours second chance at 21:17 PST / 22:17 PDT via `17 5 * * *`, and a
 lag-catchup slot at `17 21 * * *`; see the off-hours guard below) and on manual dispatch — never on
 PRs (each run spends the shared 5-RPM Pro quota). It authenticates with **Workload
@@ -3123,7 +3123,7 @@ dataset is what isolates them), `GOOGLE_CLOUD_LOCATION=global`, `GCP_REGION=us-c
 ### Running
 
 ```bash
-gh workflow run adk-eval.yml -f agent=trend_scout     # or creative_agent | all
+gh workflow run adk-eval.yml -f agent=trend_scout     # or creative_agent | interactive_creative | all
 ```
 
 Each matrix leg uploads `<agent>/.adk/eval_history/` as an artifact and writes the gate's
@@ -3150,10 +3150,13 @@ per-invocation metrics against [`docs/baselines/eval_efficiency.json`](../docs/b
 **`tool_use_check`** reads the case's `invocation_events` and keeps only the function calls
 authored by the root agent (sub-agent calls inside `creative_pipeline` are ignored). Per-agent table `TOOL_SPECS` in the gate:
 `creative_agent` (author `root_agent`) may call only `memorize` and `creative_pipeline`,
-`creative_pipeline` exactly once and as the last root call; `trend_scout` (author
+`creative_pipeline` exactly once and as the last root call; `interactive_creative` (author
+`root_agent`) may call `memorize`, `combined_research_pipeline` once, and `review_research`
+once and as the last root call (stopping at checkpoint 1 with no post-checkpoint tools);
+`trend_scout` (author
 `trend_scout`) may call only its root tools and must call each tool the `all_tools_used`
-rubric lists (`test_eval_efficiency_gate.py` pins both to the real root agents and the
-rubric). It replaces the LLM tool-use rubric as the gating signal because that judge
+rubric lists (`test_eval_efficiency_gate.py` pins all three to the real root agents and the
+rubrics). It replaces the LLM tool-use rubric as the gating signal because that judge
 (`gemini-3.8-flash`, 3 samples) intermittently counted `generate_image` as an extra root
 call after `creative_pipeline` and scored correct traces 0.0 (nightly runs 2026-10-10 and
 2026-10-11). An agent without a spec skips the check and keeps the old rule

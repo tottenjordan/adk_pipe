@@ -361,14 +361,21 @@ def test_tool_specs_match_real_root_agents():
     import asyncio
 
     from creative_agent.agent import root_agent as creative_root
+    from interactive_creative.agent import root_agent as interactive_root
     from trend_scout.agent import root_agent as scout_root
 
-    for agent, root in (("creative_agent", creative_root), ("trend_scout", scout_root)):
+    for agent, root in (
+        ("creative_agent", creative_root),
+        ("interactive_creative", interactive_root),
+        ("trend_scout", scout_root),
+    ):
         spec = gate.TOOL_SPECS[agent]
         names = {t.name for t in asyncio.run(root.canonical_tools())}
         assert spec.root_author == root.name
         assert spec.allowed == names
         assert spec.required <= names
+        assert spec.forbidden <= names
+        assert spec.forbidden.isdisjoint(spec.required)
     config = Path(__file__).parent / "eval" / "eval_config.json"
     rubric = json.loads(config.read_text())["criteria"][TOOL_USE]["rubrics"]
     all_tools = next(r for r in rubric if r["rubric_id"] == "all_tools_used")
@@ -460,6 +467,35 @@ def test_trend_scout_unknown_root_tool_fails():
         agent="trend_scout",
     )
     assert out["_passed"] is False
+
+
+def test_interactive_creative_checkpoint_1_passes():
+    trace = [
+        *[("root_agent", "call", "memorize")] * 5,
+        ("root_agent", "call", "combined_research_pipeline"),
+        ("brief_writer", "call", "internal_noop"),
+        ("root_agent", "call", "review_research"),
+    ]
+    out = _extract(
+        _traced_case(trace=trace, tool_use=(0.0, EvalStatus.FAILED)),
+        agent="interactive_creative",
+    )
+    assert out["_passed"] is True
+
+
+def test_interactive_creative_forbidden_post_checkpoint_tool_fails():
+    trace = [
+        *[("root_agent", "call", "memorize")] * 5,
+        ("root_agent", "call", "combined_research_pipeline"),
+        ("root_agent", "call", "review_research"),
+        ("root_agent", "call", "ad_creative_pipeline"),
+    ]
+    out = _extract(
+        _traced_case(trace=trace, tool_use=(1.0, EvalStatus.PASSED)),
+        agent="interactive_creative",
+    )
+    assert out["_passed"] is False
+    assert any("ad_creative_pipeline" in r for r in out["_reasons"])
 
 
 def test_unknown_agent_skips_check_and_keeps_tool_rubric_gating():

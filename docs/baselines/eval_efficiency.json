@@ -13,6 +13,20 @@
       "tool_call_count_v1": 6.0
     }
   },
+  "interactive_creative": {
+    "anr_skincare_interactive": {
+      "inference_call_count_v1": 14.0,
+      "invocation_duration_v1": 196.34,
+      "token_usage_v1": 154198.0,
+      "tool_call_count_v1": 7.0
+    },
+    "prs_guitars_interactive": {
+      "inference_call_count_v1": 14.0,
+      "invocation_duration_v1": 206.707,
+      "token_usage_v1": 141508.0,
+      "tool_call_count_v1": 7.0
+    }
+  },
   "trend_scout": {
     "anr_skincare_campaign": {
       "inference_call_count_v1": 14.0,

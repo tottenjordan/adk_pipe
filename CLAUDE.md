@@ -89,6 +89,10 @@ uv run adk eval agents/trend_scout tests/eval/evalsets/trend_scout_evalset.json 
 # creative_agent eval — uses its own creative-specific rubric config.
 uv run adk eval agents/creative_agent tests/eval/evalsets/creative_agent_evalset.json \
   --config_file_path=tests/eval/creative_eval_config.json --print_detailed_results
+
+# interactive_creative eval — verifies turn-1 checkpoint-1 pause (review_research).
+uv run adk eval agents/interactive_creative tests/eval/evalsets/interactive_creative_evalset.json \
+  --config_file_path=tests/eval/interactive_eval_config.json --print_detailed_results
 ```
 
 - Test inventories (which test file covers what, frontend and Python) and the full CI workflow details: [docs/reference/testing.md](docs/reference/testing.md); per-file table in [tests/README.md](tests/README.md).

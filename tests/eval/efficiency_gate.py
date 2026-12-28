@@ -72,6 +72,7 @@ class ToolSpec:
     required: frozenset[str] = frozenset()
     exactly_once: frozenset[str] = frozenset()
     last: str | None = None
+    forbidden: frozenset[str] = frozenset()
 
 
 TOOL_SPECS: dict[str, ToolSpec] = {
@@ -83,6 +84,52 @@ TOOL_SPECS: dict[str, ToolSpec] = {
         required=frozenset({"creative_pipeline"}),
         exactly_once=frozenset({"creative_pipeline"}),
         last="creative_pipeline",
+    ),
+    # tests/eval/interactive_eval_config.json: turn 1 stores missing fields,
+    # runs combined_research_pipeline once, and pauses at checkpoint 1
+    # (review_research) without advancing into later stages.
+    "interactive_creative": ToolSpec(
+        root_author="root_agent",
+        allowed=frozenset(
+            {
+                "combined_research_pipeline",
+                "ad_creative_pipeline",
+                "visual_generation_pipeline",
+                "visual_concept_reviser",
+                "prepare_copy_revision",
+                "ad_copy_user_reviser",
+                "visual_generator_resilient",
+                "video_storyboard_pipeline",
+                "video_render_pipeline",
+                "finalize_pipeline",
+                "review_research",
+                "review_ad_copies",
+                "review_visual_concepts",
+                "review_video_storyboard",
+                "save_draft_report_artifact",
+                "memorize",
+            }
+        ),
+        required=frozenset({"combined_research_pipeline", "review_research"}),
+        exactly_once=frozenset({"combined_research_pipeline", "review_research"}),
+        last="review_research",
+        forbidden=frozenset(
+            {
+                "ad_creative_pipeline",
+                "visual_generation_pipeline",
+                "visual_concept_reviser",
+                "prepare_copy_revision",
+                "ad_copy_user_reviser",
+                "visual_generator_resilient",
+                "video_storyboard_pipeline",
+                "video_render_pipeline",
+                "finalize_pipeline",
+                "review_ad_copies",
+                "review_visual_concepts",
+                "review_video_storyboard",
+                "save_draft_report_artifact",
+            }
+        ),
     ),
     # trend_scout/agent.py root tools; required = the eval_config.json
     # "all_tools_used" rubric (also the evalset's expected trajectory).
@@ -148,6 +195,9 @@ def check_tool_use(calls: list[str] | None, spec: ToolSpec) -> list[str]:
     extra = sorted({c for c in calls if c not in spec.allowed})
     if extra:
         problems.append(f"unexpected root tool call(s): {', '.join(extra)}")
+    forbidden_called = sorted(set(calls) & spec.forbidden)
+    if forbidden_called:
+        problems.append(f"forbidden root tool call(s): {', '.join(forbidden_called)}")
     missing = sorted(spec.required - set(calls))
     if missing:
         problems.append(f"required root tool(s) not called: {', '.join(missing)}")

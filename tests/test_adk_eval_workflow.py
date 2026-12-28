@@ -89,3 +89,19 @@ def test_window_script_syntax_and_summary(tmp_path):
         check=True,
     )
     assert out_file.read_text(encoding="utf-8").strip() == "run=true"
+
+
+def test_interactive_creative_wired_in_eval_workflow():
+    data = _load_workflow()
+    on_block = data.get("on") or data[True]
+    options = on_block["workflow_dispatch"]["inputs"]["agent"]["options"]
+    assert {"all", "trend_scout", "creative_agent", "interactive_creative"} <= set(
+        options
+    )
+    eval_job = data["jobs"]["eval"]
+    matrix_expr = eval_job["strategy"]["matrix"]["agent"]
+    assert "interactive_creative" in matrix_expr
+    config_expr = eval_job["env"]["EVAL_CONFIG"]
+    assert "tests/eval/interactive_eval_config.json" in config_expr
+    assert "tests/eval/creative_eval_config.json" in config_expr
+    assert "tests/eval/eval_config.json" in config_expr
