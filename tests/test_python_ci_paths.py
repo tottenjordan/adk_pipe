@@ -36,12 +36,19 @@ REQUIRED_PYTHON_CI_PATHS = [
     "Dockerfile",
     ".dockerignore",
     ".env.example",
+    ".gitignore",
+    "CLAUDE.md",
     "cloudbuild.yaml",
     "cloud_functions/creative_fanout/Dockerfile",
+    "cloud_functions/creative_fanout/Dockerfile.dockerignore",
     "cloud_functions/creative_fanout/requirements.lock.txt",
+    "docs/bandit/contracts.md",
+    "docs/reference/configuration.md",
     "experiments/temperature_ab/arms.example.json",
+    "frontend/.dockerignore",
     "frontend/src/__tests__/fixtures/scenario-preview-golden.json",
     "frontend/src/__tests__/fixtures/scenario-shifts-golden.json",
+    "frontend/src/lib/scenario-presets.generated.json",
     ".github/dependabot.yml",
     ".github/workflows/adk-eval.yml",
     ".github/workflows/python-ci.yml",
@@ -83,7 +90,7 @@ def _matches_paths(rel_path: str, patterns: list[str]) -> bool:
     matched = False
     for raw in patterns:
         negated = raw.startswith("!")
-        pat = raw[1:] if negated else raw
+        pat = (raw[1:] if negated else raw).lstrip("/")
         if _glob_to_regex(pat).match(rel_path):
             matched = not negated
     return matched
@@ -96,8 +103,20 @@ def _load_python_ci_paths() -> list[str]:
 
 
 def test_glob_matcher_handles_double_star_and_negation():
-    patterns = ["**.py", "deployment/**", "!deployment/README.md"]
+    patterns = [
+        "**.py",
+        "/Dockerfile",
+        "a/**/b",
+        "**/foo.txt",
+        "deployment/**",
+        "!/deployment/README.md",
+    ]
     assert _matches_paths("a/b/c.py", patterns) is True
+    assert _matches_paths("Dockerfile", patterns) is True
+    assert _matches_paths("a/b", patterns) is True
+    assert _matches_paths("a/x/y/b", patterns) is True
+    assert _matches_paths("foo.txt", patterns) is True
+    assert _matches_paths("dir/foo.txt", patterns) is True
     assert _matches_paths("deployment/deploy.env", patterns) is True
     assert _matches_paths("deployment/README.md", patterns) is False
     assert _matches_paths("README.md", patterns) is False

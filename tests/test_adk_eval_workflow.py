@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -70,10 +71,21 @@ def test_crons_cover_github_scheduler_lag_up_to_16h():
             )
 
 
-def test_window_script_syntax_and_summary():
+def test_window_script_syntax_and_summary(tmp_path):
     data = _load_workflow()
     script = data["jobs"]["window"]["steps"][0]["run"]
     subprocess.run(["bash", "-n"], input=script, text=True, check=True)
     assert "-ge 7" in script
     assert "-lt 21" in script
-    assert "GITHUB_STEP_SUMMARY" in script
+    assert "${GITHUB_STEP_SUMMARY:-/dev/null}" in script
+
+    out_file = tmp_path / "github_output"
+    env = {k: v for k, v in os.environ.items() if k != "GITHUB_STEP_SUMMARY"}
+    env["EVENT"] = "workflow_dispatch"
+    env["GITHUB_OUTPUT"] = str(out_file)
+    subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", script],
+        env=env,
+        check=True,
+    )
+    assert out_file.read_text(encoding="utf-8").strip() == "run=true"

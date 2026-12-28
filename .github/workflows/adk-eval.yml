@@ -68,7 +68,7 @@ jobs:
           fi
           hour=$(TZ=America/Los_Angeles date +%H)
           if [ "$((10#$hour))" -ge 7 ] && [ "$((10#$hour))" -lt 21 ]; then
-            echo "Scheduled run started at ${hour}h PT (working hours): skipping." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Scheduled run started at ${hour}h PT (working hours): skipping." | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
             echo "run=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -79,12 +79,12 @@ jobs:
             --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .created_at"); do
             h=$(TZ=America/Los_Angeles date -d "$created" +%H)
             if [ "$((10#$h))" -lt 7 ] || [ "$((10#$h))" -ge 21 ]; then
-              echo "A scheduled eval already ran tonight (started $created): skipping." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "A scheduled eval already ran tonight (started $created): skipping." | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
               echo "run=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           done
-          echo "Scheduled run started at ${hour}h PT (off-hours): running eval." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Scheduled run started at ${hour}h PT (off-hours): running eval." | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
           echo "run=true" >> "$GITHUB_OUTPUT"
 
   eval:
