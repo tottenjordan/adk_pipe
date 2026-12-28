@@ -18,6 +18,7 @@ from agent_common import (
     build_gemini_with_fallback,
     build_safety_plugins,
     drop_other_agent_context,
+    handle_node_tool_error,
 )
 from agent_common.sampling import temperature as sampled_temperature
 
@@ -238,6 +239,7 @@ root_agent = Agent(
     # bloated the root's prompt; see agent_common/history.py), then rate-limit.
     before_model_callback=[drop_other_agent_context, callbacks.rate_limit_callback],
     after_model_callback=callbacks.log_empty_turn_finish_reason,
+    on_tool_error_callback=handle_node_tool_error,
     after_agent_callback=callbacks.log_final_state_summary,
 )
 

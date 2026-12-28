@@ -319,12 +319,10 @@ def test_real_app_pauses_at_checkpoint_1_then_resumes_into_next_pipeline(
     assert "Research report complete" in str(seg1_responses["fc-research"])
     assert "fc-cp1" in _long_running_ids(seg1)
     assert "fc-cp1" not in _answered_ids(seg1)
-    # NodeTool is itself long-running, so the pipeline's function-call event is
-    # ALSO flagged in long_running_tool_ids; it differs from a checkpoint only
-    # in being answered in the same segment. A pause detector must therefore
-    # look for an UNANSWERED long-running id (the frontend does: see
-    # frontend/src/lib/pause-detection.ts), never just "a long-running call".
-    assert "fc-research" in _long_running_ids(seg1)
+    # In ADK 2.17.1 NodeTool has is_long_running=False, so only the genuine
+    # LongRunningFunctionTool checkpoint is flagged; pause detection still
+    # diffs long_running_tool_ids minus answered_ids.
+    assert _long_running_ids(seg1) == {"fc-cp1"}
     assert "fc-research" in _answered_ids(seg1)
     assert _long_running_ids(seg1) - _answered_ids(seg1) == {"fc-cp1"}
     assert r["mid"]["root_calls"] == 3  # research, bq, checkpoint → paused
@@ -349,7 +347,7 @@ def test_real_app_pauses_at_checkpoint_1_then_resumes_into_next_pipeline(
 
 @pytest.mark.parametrize(
     ("retry_in_new_message", "drafter_runs"),
-    [(False, 1), (True, 2)],
+    [(False, 2), (True, 2)],
     ids=["retry_same_turn", "retry_next_message"],
 )
 def test_failed_pipeline_node_reruns_after_resume(
@@ -365,13 +363,9 @@ def test_failed_pipeline_node_reruns_after_resume(
     # The failed node re-ran: one raising call + one successful call.
     assert len(r["critic_llm"].requests) == 2
     assert r["critic_llm"].calls == 1  # StubLlm counter: successful pops only
-    # CHARACTERIZATION (Correction 3, ADK 2.10) of the upstream drafter:
-    # * retry in the same (resumed) turn -> ran ONCE: the resume re-uses the
-    #   paused invocation id, so both tool calls share one invocation and the
-    #   completed drafter is replayed; only the failed critic re-executes (same
-    #   rule as test_nodetool_failure_characterization).
-    # * retry in the next user message -> ran TWICE: a new invocation re-executes
-    #   the whole pipeline (test_nodetool_repeat_call_replay_scope).
+    # CHARACTERIZATION (ADK 2.17.1) of the upstream drafter: NodeTool keys each
+    # call by ``run_id = fc_id`` on its own sub-branch, so both same-turn and
+    # next-message retries re-execute the full pipeline from the top.
     assert r["ads"]["ad_copy_drafter"].calls == drafter_runs
     root_invocations = [e.invocation_id for e in events if e.author == "root_agent"]
     assert len(set(root_invocations)) == (2 if retry_in_new_message else 1)

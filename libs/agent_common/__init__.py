@@ -11,6 +11,7 @@ from agent_common.models import (
     build_gemini,
     build_gemini_with_fallback,
 )
+from agent_common.node_errors import handle_node_tool_error
 from agent_common.observability import (
     collect_degradation_warnings,
     log_empty_turn_finish_reason,
@@ -46,6 +47,7 @@ __all__ = [
     "drop_other_agent_context",
     "get_bigquery_client",
     "get_gcs_client",
+    "handle_node_tool_error",
     "is_populated",
     "log_empty_turn_finish_reason",
     "log_run_start",

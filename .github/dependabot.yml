@@ -29,18 +29,20 @@ updates:
       python-minor-patch:
         update-types: ["minor", "patch"]
     ignore:
-      # Held <2.11 in pyproject.toml: ADK 2.11+ rewrote NodeTool so node
-      # exceptions propagate instead of returning "Error running node ..." tool
-      # responses (breaking runserver.async_runs pipeline retries and
-      # tests/test_workflow_api_contract.py); ADK 3 drops APIs we use.
+      # ADK 2.11+ changed NodeTool to propagate exceptions, now handled via
+      # agent_common.handle_node_tool_error. Keep <3.0.0 until an explicit ADK 3
+      # migration.
       - dependency-name: "google-adk"
-        versions: [">=2.11.0"]
-      # fastapi >=0.142 pulls opentelemetry-api >=1.44.0, which google-adk 2.10
-      # caps at <=1.42.1; lift together with the google-adk >=2.11 migration.
-      - dependency-name: "fastapi"
-        versions: [">=0.142.0"]
+        versions: [">=3.0.0"]
+      # Held <3.0.0 because google-cloud-aiplatform (<=2.13) caps
+      # google-genai <3.0.0. Also, Dependabot's uv parser leaves the current
+      # version blank for extras-qualified google-genai[aiohttp], so
+      # update-types: semver-major never matches; use explicit versions.
       - dependency-name: "google-genai"
-        update-types: ["version-update:semver-major"]
+        versions: [">=3.0.0"]
+      # Dev deps include functions-framework (<4), which pins cloudevents<=1.12.0.
+      - dependency-name: "cloudevents"
+        versions: [">1.12.0"]
 
   # Bumps the direct pins in requirements.txt. requirements.lock.txt (what the
   # image installs, hashed) is compiled from it by `uv pip compile`, which this

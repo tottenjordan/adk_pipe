@@ -30,7 +30,7 @@ from google.adk.workflow import BaseNode, JoinNode, Workflow
 from google.genai import types
 from pydantic import PrivateAttr
 
-from agent_common import PipelineRequest
+from agent_common import PipelineRequest, handle_node_tool_error
 from tests._fakes import StubLlm, fc_response, text_response, user_message
 
 APP = "contract_app"
@@ -501,12 +501,10 @@ def test_run_node_reexecutes_inside_nodetool_from_llm_root() -> None:
 
 
 def test_nodetool_failure_characterization() -> None:
-    """A node raising inside a NodeTool-invoked Workflow is converted to an
-    ``"Error running node ..."`` function response (the root keeps going), and
-    a second call of the same tool re-runs the pipeline from the top.
-
-    The migration relies on pipeline failures surfacing to the root model as
-    tool errors (as AgentTool failures do today) rather than crashing the run.
+    """In ADK 2.11+, a bare ``NodeTool`` propagates node exceptions out of the
+    runner; attaching ``handle_node_tool_error`` converts them back to
+    ``"Error running node ..."`` function responses so the root keeps going and
+    a second call re-runs the pipeline cleanly.
     """
     first = _Writer(name="first", key="k1", value="v1")
     boom_calls: list[int] = []
@@ -522,13 +520,37 @@ def test_nodetool_failure_characterization() -> None:
     wf = Workflow(
         name="wf", edges=[("START", first, boom)], input_schema=PipelineRequest
     )
+
+    # Without on_tool_error_callback, ADK 2.17.1 propagates the node's error.
+    bare_llm = StubLlm()
+    bare_llm.push(fc_response("wf", {"request": "one"}, "fc1"))
+    bare_root = LlmAgent(name="bare_root", model=bare_llm, tools=[wf])
+
+    async def run_bare() -> list[Event]:
+        svc = InMemorySessionService()
+        runner = Runner(agent=bare_root, app_name=APP, session_service=svc)
+        sid = await _new_session(svc)
+        return await _run(runner, sid, "hi")
+
+    with pytest.raises(RuntimeError, match="kaboom"):
+        asyncio.run(run_bare())
+    assert first.runs == 1
+
+    # With handle_node_tool_error, the error becomes a tool response and retry succeeds.
+    boom_calls.clear()
+    first._log.clear()
     llm = StubLlm()
     llm.push(
         fc_response("wf", {"request": "one"}, "fc1"),
         fc_response("wf", {"request": "two"}, "fc2"),
         text_response("DONE"),
     )
-    root = LlmAgent(name="root", model=llm, tools=[wf])
+    root = LlmAgent(
+        name="root",
+        model=llm,
+        tools=[wf],
+        on_tool_error_callback=handle_node_tool_error,
+    )
 
     async def go() -> tuple[list[Event], dict[str, Any]]:
         svc = InMemorySessionService()
@@ -539,33 +561,21 @@ def test_nodetool_failure_characterization() -> None:
 
     events, state = asyncio.run(go())
     responses = {fr.id: fr for fr in _function_responses(events)}
-    assert "Error running node" in str(responses["fc1"].response)
+    assert "Error running node wf: kaboom" in str(responses["fc1"].response)
     assert "Error running node" not in str(responses["fc2"].response)
     assert "DONE" in _texts(events)
     assert llm.calls == 3
     assert len(boom_calls) == 2
     assert state["k2"] == "ok"
-    # Characterization (ADK 2.10.0): the FIRST node ran only ONCE across both
-    # tool calls. Both calls are in the same invocation; on the second call the
-    # already-completed ``first`` (it wrote state) is REPLAYED, not re-run, and
-    # only the node that failed (no output/state) runs again. Same rule as
-    # BaseNode.retry_config's "children that produced output or state change
-    # are replayed". See test_nodetool_repeat_call_replay_scope.
-    assert first.runs == 1
+    # Characterization (ADK 2.17.1): NodeTool passes run_id=fc_id on a per-call
+    # sub-branch, so the second call re-runs ``first`` as well.
+    assert first.runs == 2
 
 
 def test_nodetool_repeat_call_replay_scope() -> None:
-    """CHARACTERIZATION: calling the same pipeline tool twice in ONE
-    invocation replays its completed nodes on the second call (they do not
-    re-execute; the function responses are still produced); a call in a NEW
-    invocation (next user message) re-executes everything.
-
-    Migration impact: a root model that re-invokes a pipeline tool within the
-    same turn (e.g. "try the research again") gets the cached node results,
-    not a fresh run. Retry-until-populated logic must therefore live INSIDE
-    the pipeline via ``ctx.run_node(..., run_id=<distinct>)`` (see
-    test_run_node_reexecutes_with_distinct_run_ids), not rely on the root
-    re-calling the tool.
+    """CHARACTERIZATION (ADK 2.17.1): calling the same pipeline tool twice in
+    ONE invocation re-executes both calls (distinct ``run_id = fc_id`` and
+    sub-branch ``<tool>@<fc_id>`` per call), as does a call in a NEW invocation.
     """
     first = _Writer(name="first", key="k1", value="v1")
     fin_calls: list[str] = []
@@ -598,9 +608,9 @@ def test_nodetool_repeat_call_replay_scope() -> None:
     assert [fr.id for fr in _function_responses(turn1)] == ["fc1", "fc2"]
     assert all(fr.response == {"status": "ok"} for fr in _function_responses(turn1))
     assert "DONE2" in _texts(turn2)
-    # Two calls in turn 1 -> 1 execution; one call in turn 2 -> +1.
-    assert first.runs == 2
-    assert len(fin_calls) == 2
+    # Two calls in turn 1 -> 2 executions; one call in turn 2 -> +1 = 3.
+    assert first.runs == 3
+    assert len(fin_calls) == 3
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -202,7 +202,7 @@ Where each piece lives: [docs/reference/key-files.md](docs/reference/key-files.m
 ## Requirements
 
 - Python >=3.13
-- `google-adk[otel-gcp]>=2.10.0,<3.0.0` (`otel-gcp` adds the GenAI SDK instrumentor, so `generate_content` spans appear when tracing is on; content capture stays off by default)
+- `google-adk[otel-gcp]>=2.17.1,<3.0.0` (`otel-gcp` adds the GenAI SDK instrumentor, so `generate_content` spans appear when tracing is on; content capture stays off by default)
 - google-cloud-aiplatform 2.x (`[agent-engines]` at runtime). `[project] dependencies` is the slim runtime set that ships to Agent Engine (requirements.txt) and the api image (`uv sync --no-dev`); dependency groups hold the rest: `eval` (google-adk's eval extra listed package by package, since `google-adk[eval]` caps aiplatform <2; incl. aiplatform `[evaluation]`; used by the nightly eval CI), `experiments` (plotly/kaleido/matplotlib), and `dev` (includes both, plus the CRF's functions-framework/cloudevents/pubsub, JAX, pytest, ruff, ty; the CRF iterates BigQuery rows, so neither it nor its tests need pandas; deploy_agent.py needs only the runtime set, so the Cloud Build deploy uses `uv sync --no-dev`). Runtime code must not import group-only packages (`tests/test_dependency_groups.py`)
 - Node.js >=22.13 (for frontend)
 - GCP project with BigQuery, Cloud Storage, Pub/Sub, Eventarc, Cloud Tasks, and Agent Engine enabled
