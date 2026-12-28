@@ -35,10 +35,10 @@ updates:
       # tests/test_workflow_api_contract.py); ADK 3 drops APIs we use.
       - dependency-name: "google-adk"
         versions: [">=2.11.0"]
-      # fastapi >=0.149 pulls opentelemetry-api >=1.44.0, which google-adk 2.10
+      # fastapi >=0.142 pulls opentelemetry-api >=1.44.0, which google-adk 2.10
       # caps at <=1.42.1; lift together with the google-adk >=2.11 migration.
       - dependency-name: "fastapi"
-        versions: [">=0.149.0"]
+        versions: [">=0.142.0"]
       - dependency-name: "google-genai"
         update-types: ["version-update:semver-major"]
 
