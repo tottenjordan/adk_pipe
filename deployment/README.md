@@ -3021,18 +3021,21 @@ classifier call and wait ~1 s for the lookup.
 ## Eval CI (WIF)
 
 `.github/workflows/adk-eval.yml` runs the end-to-end `adk eval` suites (trend_scout,
-creative_agent; serialized) **nightly at 02:17 PT** (cron `17 9 * * *` UTC, plus a
-21:17 PT second chance, `17 4 * * *`; see the off-hours guard below) and on manual dispatch — never on
+creative_agent; serialized) **nightly at 01:17 PST / 02:17 PDT** (cron `17 9 * * *` UTC,
+plus an off-hours second chance at 21:17 PST / 22:17 PDT via `17 5 * * *`, and a
+lag-catchup slot at `17 21 * * *`; see the off-hours guard below) and on manual dispatch — never on
 PRs (each run spends the shared 5-RPM Pro quota). It authenticates with **Workload
 Identity Federation** (no SA key) and is **inert until `EVAL_WIF_PROVIDER` is set**
 (the job is skipped otherwise).
 
-**Off-hours guard.** GitHub has started the 02:17 PT schedule 6–10 h late (2026-10-08..13:
-15:20–18:59 UTC, i.e. PT working hours), where it shared the project-wide quota with manual
-runs and a 429 killed one. The `window` job therefore skips a *scheduled* run that starts
-between 07:00 and 21:00 America/Los_Angeles, a second cron at 21:17 PT gives the night
-another chance, and a scheduled run is also skipped when an earlier scheduled run that
-started off-hours (one that really ran) is less than 12 h old. Manual dispatches always run.
+**Off-hours guard.** GitHub has started the 09:17 UTC schedule 6–16 h late (first seen
+2026-10-08..13 in PT working hours, and later 2026-12-07..13), where it shared the
+project-wide quota with manual runs and a 429 killed one. The `window` job therefore
+skips a *scheduled* run that starts between 07:00 and 21:00 America/Los_Angeles, `17 5 * * *`
+provides an off-hours second chance year-round (unlike `17 4 * * *`, which landed at
+20:17 PST and skipped itself), `17 21 * * *` catches nights where GitHub delays crons by
+8–16 h, and a scheduled run is also skipped when an earlier scheduled run that started
+off-hours (one that really ran) is less than 12 h old. Manual dispatches always run.
 
 > **Isolation is mandatory.** trend_scout's eval writes rows into `target_trends_crf`,
 > which the CRF orchestrator claims and fans out into paid creative runs. Evals must

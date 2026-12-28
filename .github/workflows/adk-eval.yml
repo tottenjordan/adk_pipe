@@ -19,14 +19,18 @@ on:
           - creative_agent
         default: all
   schedule:
-    # 09:17 UTC = 02:17 PT: off-peak for the shared 5-RPM Pro quota, and off the
-    # top of the hour (GitHub's scheduler is congested at :00). GitHub has been
-    # starting this 6-10 h late (2026-10-08..13: 15:20-18:59 UTC, i.e. PT working
-    # hours), where it competes with manual runs for the project-wide quota and
-    # 429s kill them; the `window` job below skips a scheduled run that starts in
-    # PT working hours, and the 04:17 UTC (21:17 PT) cron is the second chance.
+    # 09:17 UTC = 01:17 PST / 02:17 PDT: primary off-peak slot for the shared
+    # 5-RPM Pro quota, off the congested :00 minute.
+    # 05:17 UTC = 21:17 PST / 22:17 PDT: early-night second chance that stays
+    # inside the off-hours window year-round (04:17 UTC landed at 20:17 PST
+    # and skipped itself whenever GitHub fired on time).
+    # 21:17 UTC = 13:17 PST / 14:17 PDT: lag-catchup slot (skipped in working
+    # hours when on time; catches overnight when GitHub's scheduler lags
+    # 8-16 h, as seen 2026-12-07..13). Together these cover 0-16 h of lag in
+    # both PST and PDT, and the 12 h dedup below guarantees <= 1 run/night.
     - cron: "17 9 * * *"
-    - cron: "17 4 * * *"
+    - cron: "17 5 * * *"
+    - cron: "17 21 * * *"
 
 permissions:
   contents: read
@@ -58,11 +62,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           hour=$(TZ=America/Los_Angeles date +%H)
           if [ "$((10#$hour))" -ge 7 ] && [ "$((10#$hour))" -lt 21 ]; then
-            echo "Scheduled run started at ${hour}h PT (working hours): skipping."
-            echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+            echo "Scheduled run started at ${hour}h PT (working hours): skipping." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           # Only an earlier scheduled run that itself started off-hours really ran
           # (one started in working hours skipped itself above).
@@ -71,10 +79,12 @@ jobs:
             --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .created_at"); do
             h=$(TZ=America/Los_Angeles date -d "$created" +%H)
             if [ "$((10#$h))" -lt 7 ] || [ "$((10#$h))" -ge 21 ]; then
-              echo "A scheduled eval already ran tonight (started $created): skipping."
-              echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+              echo "A scheduled eval already ran tonight (started $created): skipping." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           done
+          echo "Scheduled run started at ${hour}h PT (off-hours): running eval." | tee -a "$GITHUB_STEP_SUMMARY"
           echo "run=true" >> "$GITHUB_OUTPUT"
 
   eval:
