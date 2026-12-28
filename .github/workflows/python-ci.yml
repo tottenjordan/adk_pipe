@@ -1,49 +1,13 @@
 name: Python CI
 
-# PR-only: every change lands on main via a squash-merged PR, and the PR run
-# already tests the merge result, so a push:main re-run just duplicates it.
+# Called by ci-gate.yml (which enforces `.github/ci-paths.json` filters);
 # workflow_dispatch allows a manual run on main (or any branch) when wanted.
 on:
+  workflow_call:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "**.py"
-      - "pyproject.toml"
-      - "uv.lock"
-      - "requirements*.txt"
-      - "Makefile"
-      - "CLAUDE.md"
-      - "Dockerfile"
-      - ".dockerignore"
-      - ".env.example"
-      - ".gitignore"
-      - "cloudbuild.yaml"
-      - "agents/**"
-      - "bandit_stack/**"
-      - "cloud_functions/creative_fanout/Dockerfile*"
-      - "cloud_functions/creative_fanout/requirements*.txt"
-      - "deployment/**"
-      - "!deployment/README.md"
-      - "docs/bandit/contracts.md"
-      - "docs/baselines/eval_efficiency.json"
-      - "docs/baselines/main.md"
-      - "docs/reference/**"
-      - "experiments/temperature_ab/arms.example.json"
-      - "frontend/.dockerignore"
-      - "frontend/src/__tests__/fixtures/scenario-*-golden.json"
-      - "frontend/src/lib/scenario-presets.generated.json"
-      - "tests/eval/**"
-      - "tests/fixtures/**"
-      - ".github/dependabot.yml"
-      - ".github/workflows/adk-eval.yml"
-      - ".github/workflows/python-ci.yml"
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   lint-type-test:
