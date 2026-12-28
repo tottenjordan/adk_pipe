@@ -50,10 +50,11 @@ def test_dependabot_uv_ignore_blocks_incompatible_fastapi_under_adk_2_10():
         parsed = Version(ver)
         return any(parsed in spec for spec in fastapi_specs)
 
+    assert _is_ignored("0.142.0")
+    assert _is_ignored("0.148.0")
     assert _is_ignored("0.149.0")
     assert _is_ignored("0.150.0")
     assert not _is_ignored(locked_fastapi)
-    assert not _is_ignored("0.148.0")
 
 
 def test_dependabot_uv_excludes_derived_requirements_and_crf():
