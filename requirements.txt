@@ -80,7 +80,7 @@ google-api-core==2.34.0
     #   google-cloud-run
     #   google-cloud-storage
     #   google-cloud-texttospeech
-google-auth==2.63.5
+google-auth==2.63.7
     # via
     #   adk-pipe
     #   google-adk
@@ -124,7 +124,7 @@ google-cloud-resource-manager==1.18.0
     # via google-cloud-aiplatform
 google-cloud-run==0.16.3
     # via adk-pipe
-google-cloud-storage==3.18.1
+google-cloud-storage==3.18.2
     # via
     #   adk-pipe
     #   google-cloud-aiplatform
@@ -402,7 +402,7 @@ tzdata==2026.6
     # via adk-pipe
 urllib3==2.8.0
     # via requests
-uvicorn==0.56.0
+uvicorn==0.58.0
     # via
     #   adk-pipe
     #   google-adk
