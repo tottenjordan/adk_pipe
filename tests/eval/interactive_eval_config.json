@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "rubric_based_tool_use_quality_v1": {
+      "threshold": 0.8,
+      "rubrics": [
+        {
+          "rubric_id": "checkpoint_1_order",
+          "rubric_content": {
+            "text_property": "On this initial turn, the agent MUST first store campaign fields not yet in session state with memorize, then call combined_research_pipeline exactly once, and then pause for human approval by calling review_research exactly once as the last root-agent tool call. It MUST NOT advance to ad_creative_pipeline, visual_generation_pipeline, save_draft_report_artifact, or any later stage before human approval. Tool calls made INSIDE combined_research_pipeline by sub-agents are part of that pipeline call and must NOT be counted as extra root-agent calls."
+          }
+        },
+        {
+          "rubric_id": "all_tools_used",
+          "rubric_content": {
+            "text_property": "The agent MUST call combined_research_pipeline and review_research once each, plus memorize for the campaign fields missing from session state."
+          }
+        }
+      ],
+      "judge_model_options": {
+        "judge_model": "gemini-3.8-flash",
+        "num_samples": 3
+      }
+    }
+  }
+}

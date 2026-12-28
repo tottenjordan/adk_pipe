@@ -17,6 +17,7 @@ on:
           - all
           - trend_scout
           - creative_agent
+          - interactive_creative
         default: all
   schedule:
     # 09:17 UTC = 01:17 PST / 02:17 PDT: primary off-peak slot for the shared
@@ -103,11 +104,11 @@ jobs:
         # The matrix itself is filtered: `matrix` isn't available in a job-level
         # `if`, and `include`-based per-agent config would create phantom combos
         # when an agent is filtered out. `inputs.agent` is empty on schedule,
-        # which (like "all") runs both agents.
-        agent: ${{ fromJSON((inputs.agent == '' || inputs.agent == 'all') && '["trend_scout","creative_agent"]' || format('["{0}"]', inputs.agent)) }}
+        # which (like "all") runs all three agents.
+        agent: ${{ fromJSON((inputs.agent == '' || inputs.agent == 'all') && '["trend_scout","creative_agent","interactive_creative"]' || format('["{0}"]', inputs.agent)) }}
     env:
       # Per-agent rubric config (see CLAUDE.md -> Testing).
-      EVAL_CONFIG: ${{ matrix.agent == 'creative_agent' && 'tests/eval/creative_eval_config.json' || 'tests/eval/eval_config.json' }}
+      EVAL_CONFIG: ${{ matrix.agent == 'creative_agent' && 'tests/eval/creative_eval_config.json' || (matrix.agent == 'interactive_creative' && 'tests/eval/interactive_eval_config.json' || 'tests/eval/eval_config.json') }}
       GOOGLE_CLOUD_PROJECT: ${{ vars.GOOGLE_CLOUD_PROJECT }}
       # gemini-3.x is only served from `global`; regional resources use GCP_REGION.
       GOOGLE_CLOUD_LOCATION: global

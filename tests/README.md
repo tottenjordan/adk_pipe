@@ -21,6 +21,10 @@ uv run adk eval agents/trend_scout tests/eval/evalsets/trend_scout_evalset.json 
 # creative_agent eval — its own rubric config
 uv run adk eval agents/creative_agent tests/eval/evalsets/creative_agent_evalset.json \
   --config_file_path=tests/eval/creative_eval_config.json --print_detailed_results
+
+# interactive_creative eval — turn-1 checkpoint-1 pause (or `make eval-interactive`)
+uv run adk eval agents/interactive_creative tests/eval/evalsets/interactive_creative_evalset.json \
+  --config_file_path=tests/eval/interactive_eval_config.json --print_detailed_results
 ```
 
 **Worker count:** locally, `-n 16` was fastest on a 32-core box (42 s, vs 50 s with
@@ -55,9 +59,11 @@ tests/
 │   ├── efficiency_gate.py           # CI regression gate over adk eval's informational metrics (not a pytest file)
 │   ├── eval_config.json             # trend_scout rubric config
 │   ├── creative_eval_config.json    # creative_agent rubric config
+│   ├── interactive_eval_config.json # interactive_creative turn-1 checkpoint-1 rubric config
 │   └── evalsets/
 │       ├── trend_scout_evalset.json
-│       └── creative_agent_evalset.json
+│       ├── creative_agent_evalset.json
+│       └── interactive_creative_evalset.json
 ├── test_agent_common_clients.py     # shared lazy GCS/BigQuery client getters (per-thread BigQuery reuse, nothing built at import)
 ├── test_agent_common_idempotency.py # stable_row_id deterministic BigQuery row keys
 ├── test_agent_common_models.py      # shared model location + build_gemini() factory

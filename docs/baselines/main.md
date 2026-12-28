@@ -141,9 +141,14 @@ checked unchanged).
 | trend_scout | prs_guitars_campaign | 68,420 | 14 | 15 | 233.8 |
 | creative_agent | anr_skincare_creative | 230,016 | 20 | 6 | 454.6 |
 | creative_agent | prs_guitars_creative | 230,887 | 20 | 6 | 479.2 |
+| interactive_creative | anr_skincare_interactive | 154,198 | 14 | 7 | 196.3 |
+| interactive_creative | prs_guitars_interactive | 141,508 | 14 | 7 | 206.7 |
 
 Runs: `trend_scout` refreshed 2026-10-13 in PR #403 from [38434500839](https://github.com/tottenjordan/adk_pipe/actions/runs/38434500839)
 (earlier seed [36721615767](https://github.com/tottenjordan/adk_pipe/actions/runs/36721615767));
+`interactive_creative` seeded 2026-12-28 from an isolated local `adk eval` run on ADK 2.17.1
+(`trend_trawler_eval` + eval bucket, checkpoint-1 turn 1 ending at `review_research`, both
+cases `1.0` / `PASSED`);
 `creative_agent` refreshed 2026-12-28 to the N=15 clean-run medians on `main` `70e1f83`
 (2026-12-05..28, runs [47524141154](https://github.com/tottenjordan/adk_pipe/actions/runs/47524141154)–[52300303598](https://github.com/tottenjordan/adk_pipe/actions/runs/52300303598),
 where all 15 runs sit well inside the +25% / +30% gates; earlier refreshes were 2026-10-08

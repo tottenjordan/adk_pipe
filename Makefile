@@ -31,7 +31,7 @@ DEPLOY_VARS = CREATIVE_VERSION INTERACTIVE_VERSION SCOUT_VERSION
 MISSING_DEPLOY_VARS = $(strip $(foreach v,$(DEPLOY_VARS),$(if $($(v)),,$(v))))
 
 .PHONY: help sync fmt lint test test-fast test-crf frontend-test frontend-dev \
-	dev-backend eval-scout eval-creative deploy-engines list-engines bandit-image
+	dev-backend eval-scout eval-creative eval-interactive deploy-engines list-engines bandit-image
 
 help: ## List these shortcuts
 	@grep -E '^[A-Za-z0-9_-]+:.*## ' $(firstword $(MAKEFILE_LIST)) \
@@ -81,6 +81,10 @@ eval-scout: ## ADK eval of trend_scout (real API calls, LLM judge)
 eval-creative: ## ADK eval of creative_agent (real API calls, creative rubric)
 	uv run adk eval agents/creative_agent tests/eval/evalsets/creative_agent_evalset.json \
 		--config_file_path=tests/eval/creative_eval_config.json --print_detailed_results
+
+eval-interactive: ## ADK eval of interactive_creative (checkpoint-1 pause, real API calls)
+	uv run adk eval agents/interactive_creative tests/eval/evalsets/interactive_creative_evalset.json \
+		--config_file_path=tests/eval/interactive_eval_config.json --print_detailed_results
 
 deploy-engines: ## Deploy all 3 engines via Cloud Build (needs CREATIVE_VERSION INTERACTIVE_VERSION SCOUT_VERSION; REF=main)
 	$(if $(MISSING_DEPLOY_VARS),$(error Missing $(MISSING_DEPLOY_VARS). Usage: make deploy-engines CREATIVE_VERSION=vN INTERACTIVE_VERSION=vN SCOUT_VERSION=vN [REF=main]))
