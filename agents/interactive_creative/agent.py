@@ -15,6 +15,7 @@ from agent_common import (
     build_gemini_with_fallback,
     build_safety_plugins,
     drop_other_agent_context,
+    handle_node_tool_error,
 )
 from agent_common.sampling import temperature as sampled_temperature
 
@@ -241,6 +242,7 @@ root_agent = Agent(
     after_model_callback=callbacks.log_empty_turn_finish_reason,
     # Checkpoint-2 revision bookkeeping: clear the reviser's inputs after it runs.
     after_tool_callback=clear_copy_revision_inputs,
+    on_tool_error_callback=handle_node_tool_error,
     after_agent_callback=callbacks.log_final_state_summary,
     retry_config=INFRA_RETRY,
 )

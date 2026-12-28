@@ -118,25 +118,14 @@ def _run_two_pipelines(monkeypatch, root_callback) -> RecordingLlm:
 
 
 def test_adk_replays_earlier_pipeline_sub_agent_turns_into_the_root(monkeypatch):
-    """Without the trim, the root's third request quotes the research
-    pipeline's sub-agents (the report, the brief …) — the bloat."""
+    """ADK 2.17.1 natively excludes ``NodeTool`` sub-branch events
+    (``_is_tool_sub_branch_event``), so earlier pipeline sub-agent turns and
+    node inputs no longer leak into the root's request even without the trim.
+    """
     root_llm = _run_two_pipelines(monkeypatch, None)
 
-    foreign = "\n".join(_foreign_texts(root_llm.requests[-1]))
-    for author in (
-        "gs_web_planner",
-        "campaign_web_synthesizer",
-        "combined_report_composer",
-        "brief_writer",
-    ):
-        assert f"[{author}] said:" in foreign, author
-    # The latest call's own interior (the ad copy agents) is hidden by ADK.
-    assert "[ad_copy_critic]" not in foreign
-    # The nodes' inputs come back as plain user turns: the NodeTool's request
-    # and single_turn agents' injected predecessor outputs (here the report).
-    user_texts = _user_texts(root_llm.requests[-1])
-    assert '{"request": "go"}' in user_texts
-    assert any(t.startswith("# Report") for t in user_texts)
+    assert _foreign_texts(root_llm.requests[-1]) == []
+    assert _user_texts(root_llm.requests[-1]) == ["hi"]
 
 
 def test_trim_keeps_only_the_roots_own_history(monkeypatch):

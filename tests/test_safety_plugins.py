@@ -237,7 +237,8 @@ def test_plugin_construction_is_lazy_and_picklable(monkeypatch):
     import pickle
 
     plugin = _plugin(monkeypatch)
-    assert plugin._client is None
+    assert plugin._supplied_client is None
+    assert not hasattr(plugin, "_clients_per_loop")
     clone = pickle.loads(pickle.dumps(plugin))
     assert clone.root_agent_names == plugin.root_agent_names
     assert clone._config == plugin._config

@@ -192,22 +192,14 @@ def _run(
 
 
 def test_without_trim_only_the_nodetool_pipeline_leaks(monkeypatch):
+    """ADK 2.17.1 natively filters tool sub-branch events, so neither
+    AgentTool nor NodeTool sub-agents leak even without ``drop_other_agent_context``."""
     root = _run(monkeypatch, None)
     final = root.requests[-1]
 
-    # NodeTool-run Workflow: both sub-agents' turns are replayed …
-    assert _foreign_authors(final) == [
-        "understand_trends_searcher",
-        "understand_trends_synthesizer",
-    ]
-    # … and so are its node inputs (the NodeTool request, the injected raw findings).
-    user_texts = _user_texts(final)
-    assert user_texts == ["hi", '{"request": "go"}', _RAW]
-    # AgentTool sub-agents run in their own session: nothing of theirs leaks
-    # except their function responses.
-    assert not any(a in _foreign_authors(final) for a in ("gather", "pick"))
-    assert _GATHERED not in user_texts and _PICKED not in user_texts
-    assert len(final.contents) == 7 + 4
+    assert _foreign_authors(final) == []
+    assert _user_texts(final) == ["hi"]
+    assert len(final.contents) == 7
 
 
 def test_trim_keeps_only_the_roots_own_history(monkeypatch):
@@ -266,13 +258,11 @@ def test_trend_scout_root_trims_before_rate_limiting():
 
 
 def test_digest_nodetool_leaks_without_trim_and_is_hidden_with_it(monkeypatch):
-    """trend_digest is a NodeTool-run Workflow too: on a cache miss its three
-    agents' turns replay into the root's later requests unless trimmed."""
+    """``trend_digest`` runs cleanly both natively (ADK 2.17.1 filters tool
+    sub-branches) and with ``drop_other_agent_context`` enabled."""
     untrimmed = _run(monkeypatch, None, digest=True).requests[-1]
-    leaked = _foreign_authors(untrimmed)
-    for name in _DIGEST_AGENTS:
-        assert name in leaked, name
-    assert _DESCRIBE_RAW in str(untrimmed.contents)
+    assert _foreign_authors(untrimmed) == []
+    assert _DESCRIBE_RAW not in str(untrimmed.contents)
 
     monkeypatch.undo()
     root = _run(monkeypatch, drop_other_agent_context, digest=True)
