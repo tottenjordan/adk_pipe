@@ -137,18 +137,19 @@ checked unchanged).
 
 | agent | case | tokens | LLM calls | tool calls | duration (s) |
 |---|---|---:|---:|---:|---:|
-| trend_scout | anr_skincare_campaign | 60,774 | 10 | 14 | 118.6 |
-| trend_scout | prs_guitars_campaign | 65,655 | 10 | 14 | 128.2 |
-| creative_agent | anr_skincare_creative | 215,498 | 21 | 7 | 727.2 |
-| creative_agent | prs_guitars_creative | 207,640 | 21 | 7 | 749.5 |
+| trend_scout | anr_skincare_campaign | 68,432 | 14 | 15 | 202.6 |
+| trend_scout | prs_guitars_campaign | 68,420 | 14 | 15 | 233.8 |
+| creative_agent | anr_skincare_creative | 230,016 | 20 | 6 | 454.6 |
+| creative_agent | prs_guitars_creative | 230,887 | 20 | 6 | 479.2 |
 
-Runs: trend_scout [36721615767](https://github.com/tottenjordan/adk_pipe/actions/runs/36721615767),
-creative_agent refreshed 2026-10-08 from [37705133963](https://github.com/tottenjordan/adk_pipe/actions/runs/37705133963)
-(main `4c34ffd`, after the creative-quality PRs #263–#279: single `creative_pipeline` root
-call + root history trim cut tokens 32–46%, LLM calls 25/27 → 21 and tool calls 15 → 7;
-duration is up ~15–20% from image QA re-renders and image-based judging). The earlier
-creative_agent seed was [36722206668](https://github.com/tottenjordan/adk_pipe/actions/runs/36722206668)
-(315,591 / 381,463 tokens, 25 / 27 calls, 15 tool calls, 609 / 683 s).
+Runs: `trend_scout` refreshed 2026-10-13 in PR #403 from [38434500839](https://github.com/tottenjordan/adk_pipe/actions/runs/38434500839)
+(earlier seed [36721615767](https://github.com/tottenjordan/adk_pipe/actions/runs/36721615767));
+`creative_agent` refreshed 2026-12-28 to the N=15 clean-run medians on `main` `70e1f83`
+(2026-12-05..28, runs [47524141154](https://github.com/tottenjordan/adk_pipe/actions/runs/47524141154)–[52300303598](https://github.com/tottenjordan/adk_pipe/actions/runs/52300303598),
+where all 15 runs sit well inside the +25% / +30% gates; earlier refreshes were 2026-10-08
+from [37705133963](https://github.com/tottenjordan/adk_pipe/actions/runs/37705133963) on `4c34ffd`
+after PRs #263–#279, and the initial 2026-09-30 seed [36722206668](https://github.com/tottenjordan/adk_pipe/actions/runs/36722206668):
+315,591 / 381,463 tokens, 25 / 27 calls, 15 tool calls, 609 / 683 s).
 The gate fails on tokens >25% or call counts >30% over these numbers, and on any
 non-PASSED case. Duration only warns, since it tracks quota contention more than code.
 Refresh with `tests/eval/efficiency_gate.py --update-baseline` in a reviewed PR. Policy is in

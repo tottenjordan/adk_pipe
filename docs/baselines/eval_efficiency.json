@@ -1,16 +1,16 @@
 {
   "creative_agent": {
     "anr_skincare_creative": {
-      "inference_call_count_v1": 21.0,
-      "invocation_duration_v1": 727.181,
-      "token_usage_v1": 215498.0,
-      "tool_call_count_v1": 7.0
+      "inference_call_count_v1": 20.0,
+      "invocation_duration_v1": 454.622,
+      "token_usage_v1": 230016.0,
+      "tool_call_count_v1": 6.0
     },
     "prs_guitars_creative": {
-      "inference_call_count_v1": 21.0,
-      "invocation_duration_v1": 749.469,
-      "token_usage_v1": 207640.0,
-      "tool_call_count_v1": 7.0
+      "inference_call_count_v1": 20.0,
+      "invocation_duration_v1": 479.221,
+      "token_usage_v1": 230887.0,
+      "tool_call_count_v1": 6.0
     }
   },
   "trend_scout": {

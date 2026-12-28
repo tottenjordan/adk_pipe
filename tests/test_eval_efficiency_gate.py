@@ -7,6 +7,7 @@ nightly gate silently reading nothing.
 
 import json
 import os
+import re
 from pathlib import Path
 
 from google.adk.evaluation.eval_case import (
@@ -512,3 +513,71 @@ def test_update_baseline_refuses_bad_trace(tmp_path, monkeypatch):
     rc, data = _run_main(tmp_path, raw, {}, "--update-baseline")
     assert rc == 1
     assert data == {}
+
+
+def test_committed_baseline_covers_all_evalsets_and_metrics():
+    repo_root = Path(__file__).resolve().parents[1]
+    baseline = json.loads(
+        (repo_root / "docs" / "baselines" / "eval_efficiency.json").read_text()
+    )
+    for agent in gate.TOOL_SPECS:
+        evalset = json.loads(
+            (
+                repo_root / "tests" / "eval" / "evalsets" / f"{agent}_evalset.json"
+            ).read_text()
+        )
+        expected_ids = {case["eval_id"] for case in evalset["eval_cases"]}
+        assert agent in baseline
+        assert set(baseline[agent]) == expected_ids
+        for eval_id in expected_ids:
+            entry = baseline[agent][eval_id]
+            for metric in gate.METRICS:
+                assert metric in entry
+                assert entry[metric] > 0
+
+
+def test_committed_baseline_matches_docs_table():
+    repo_root = Path(__file__).resolve().parents[1]
+    baseline = json.loads(
+        (repo_root / "docs" / "baselines" / "eval_efficiency.json").read_text()
+    )
+    doc_text = (repo_root / "docs" / "baselines" / "main.md").read_text()
+    section = doc_text.split("## adk eval efficiency baseline", 1)[1]
+    row_re = re.compile(
+        r"^\|\s*([a-z_]+)\s*\|\s*([a-z_]+)\s*\|\s*([\d,]+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)\s*\|$",
+        re.MULTILINE,
+    )
+    rows = row_re.findall(section)
+    expected_keys = {
+        (agent, case_id) for agent, cases in baseline.items() for case_id in cases
+    }
+    assert {(agent, case_id) for agent, case_id, *_ in rows} == expected_keys
+    for agent, case_id, tokens, llm_calls, tool_calls, duration in rows:
+        entry = baseline[agent][case_id]
+        assert int(tokens.replace(",", "")) == int(round(entry["token_usage_v1"]))
+        assert int(llm_calls) == int(round(entry["inference_call_count_v1"]))
+        assert int(tool_calls) == int(round(entry["tool_call_count_v1"]))
+        assert abs(float(duration) - entry["invocation_duration_v1"]) < 0.1
+
+    creative = baseline["creative_agent"]
+    assert creative["anr_skincare_creative"]["tool_call_count_v1"] == 6.0
+    assert creative["prs_guitars_creative"]["tool_call_count_v1"] == 6.0
+
+    dec28_observed = {
+        "anr_skincare_creative": {
+            "token_usage_v1": 273170.0,
+            "inference_call_count_v1": 22.0,
+            "tool_call_count_v1": 6.0,
+            "invocation_duration_v1": 480.699,
+            "_passed": True,
+        },
+        "prs_guitars_creative": {
+            "token_usage_v1": 246105.0,
+            "inference_call_count_v1": 21.0,
+            "tool_call_count_v1": 6.0,
+            "invocation_duration_v1": 545.631,
+            "_passed": True,
+        },
+    }
+    failures, _ = gate.compare(dec28_observed, creative)
+    assert failures == []
