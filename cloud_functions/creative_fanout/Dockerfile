@@ -18,7 +18,7 @@ FROM ${UV_IMAGE} AS uv
 
 # Base: Debian trixie slim (as the uv image), pinned by multi-arch index digest.
 # A literal FROM, not an ARG, so Dependabot can bump it.
-FROM python:3.13.17-slim@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962 AS base
+FROM python:3.13.18-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS base
 
 # The builder uses the final base image so the venv's interpreter symlink
 # (/usr/local/bin/python3.13) exists unchanged in the final stage.
