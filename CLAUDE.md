@@ -97,7 +97,7 @@ uv run adk eval agents/interactive_creative tests/eval/evalsets/interactive_crea
 
 - Test inventories (which test file covers what, frontend and Python) and the full CI workflow details: [docs/reference/testing.md](docs/reference/testing.md); per-file table in [tests/README.md](tests/README.md).
 - ADK evals: `tests/eval/` (one evalset + rubric config per agent; run as `adk eval agents/<agent>`). Integration: `deployment/integration_test.py` (live GCP, deployed agents).
-- CI (path-gated, PR-only + `workflow_dispatch`): `python-ci.yml` (`uv sync --locked`, requirements drift, ruff, ty, `pytest -n 4`), `crf-deps.yml` (CRF tests in the function's own venv), `frontend-tests.yml` (lint, test, `next build`), `dependabot-lock-sync.yml` (Dependabot PRs: regenerates the derived requirements files, pushes a fix-up, dispatches python-ci / crf-deps on it), `adk-eval.yml` (nightly, not on PRs; `tests/eval/efficiency_gate.py` is the real pass/fail signal).
+- CI (PR + `workflow_dispatch` via `.github/workflows/ci-gate.yml` using `.github/ci-paths.json` + `scripts/ci_path_filter.py` so every PR emits a required `CI Gate` check while running only affected suites): `python-ci.yml` (`uv sync --locked`, requirements drift, ruff, ty, `pytest -n 4`), `crf-deps.yml` (CRF tests in the function's own venv), `frontend-tests.yml` (lint, test, `next build`), `markdown-lint.yml` (`markdownlint-cli2`), `dependabot-lock-sync.yml` (Dependabot PRs: regenerates derived requirements files, pushes a fix-up, dispatches `ci-gate.yml` on it), `adk-eval.yml` (nightly, not on PRs; `tests/eval/efficiency_gate.py` is the real pass/fail signal).
 
 ```bash
 # Integration tests (requires deployed agents + GCP credentials)

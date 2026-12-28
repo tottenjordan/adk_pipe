@@ -1,24 +1,13 @@
 name: Frontend Tests
 
-# PR-only (see python-ci.yml); workflow_dispatch for a manual run.
+# Called by ci-gate.yml (which enforces `.github/ci-paths.json` filters);
+# workflow_dispatch allows a manual run when wanted.
 on:
+  workflow_call:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "frontend/**"
-      # Python sources and shared fixtures the frontend tests read directly
-      # (creative-brief-drift, gcs-route-person, timely): a change there can break them.
-      - "agents/creative_agent/schemas.py"
-      - "tests/fixtures/person_slugs.json"
-      - "tests/fixtures/timely_expiry.json"
-      - ".github/workflows/frontend-tests.yml"
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   test:

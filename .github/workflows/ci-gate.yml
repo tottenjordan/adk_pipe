@@ -1,0 +1,98 @@
+name: CI Gate
+
+# Single always-running gate for pull requests and manual dispatches: evaluates
+# `.github/ci-paths.json`, runs only the affected suites cleanly via
+# `workflow_call`, and emits a single `CI Gate` check run suitable for main
+# branch rulesets.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      python_ci: ${{ steps.filter.outputs.python_ci }}
+      frontend_tests: ${{ steps.filter.outputs.frontend_tests }}
+      crf_deps: ${{ steps.filter.outputs.crf_deps }}
+      markdown_lint: ${{ steps.filter.outputs.markdown_lint }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: filter
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          base="${PR_BASE_SHA:-origin/${DEFAULT_BRANCH}}"
+          python3 scripts/ci_path_filter.py \
+            --config .github/ci-paths.json \
+            --base "$base" \
+            --head HEAD \
+            | tee -a "$GITHUB_OUTPUT"
+
+  python-ci:
+    needs: changes
+    if: needs.changes.outputs.python_ci == 'true'
+    uses: ./.github/workflows/python-ci.yml
+
+  frontend-tests:
+    needs: changes
+    if: needs.changes.outputs.frontend_tests == 'true'
+    uses: ./.github/workflows/frontend-tests.yml
+
+  crf-deps:
+    needs: changes
+    if: needs.changes.outputs.crf_deps == 'true'
+    uses: ./.github/workflows/crf-deps.yml
+
+  markdown-lint:
+    needs: changes
+    if: needs.changes.outputs.markdown_lint == 'true'
+    uses: ./.github/workflows/markdown-lint.yml
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [changes, python-ci, frontend-tests, crf-deps, markdown-lint]
+    if: always()
+    steps:
+      - name: Verify suite results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          PYTHON_CI_RESULT: ${{ needs.python-ci.result }}
+          FRONTEND_TESTS_RESULT: ${{ needs.frontend-tests.result }}
+          CRF_DEPS_RESULT: ${{ needs.crf-deps.result }}
+          MARKDOWN_LINT_RESULT: ${{ needs.markdown-lint.result }}
+        run: |
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "changes job result: $CHANGES_RESULT"
+            exit 1
+          fi
+          for suite in \
+            "python-ci:$PYTHON_CI_RESULT" \
+            "frontend-tests:$FRONTEND_TESTS_RESULT" \
+            "crf-deps:$CRF_DEPS_RESULT" \
+            "markdown-lint:$MARKDOWN_LINT_RESULT"; do
+            name="${suite%%:*}"
+            res="${suite#*:}"
+            echo "$name=$res" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+            case "$res" in
+              success|skipped) ;;
+              *)
+                echo "::error::$name ended with result '$res'"
+                exit 1
+                ;;
+            esac
+          done

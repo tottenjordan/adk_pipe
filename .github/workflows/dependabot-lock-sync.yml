@@ -11,8 +11,8 @@ name: Dependabot lock sync
 #
 # Why dispatch: a push made with GITHUB_TOKEN does not start new workflow runs
 # (its pull_request runs land in an approval-required state); workflow_dispatch
-# is the documented exception, so python-ci / crf-deps run on the fix-up commit
-# and attach their checks to the PR's new head SHA.
+# is the documented exception, so ci-gate.yml runs on the fix-up commit and
+# attaches the required "CI Gate" check (plus affected suites) to the PR's new head SHA.
 # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow
 # Dependabot-triggered pull_request runs get a read-only token and no Actions
 # secrets; the permissions key can raise the token's scopes (below).
@@ -103,17 +103,11 @@ jobs:
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
 
-      # The fix-up push starts no CI by itself (see header); dispatch it.
-      - name: Run python-ci on the fix-up commit
-        if: steps.push.outputs.python_ci == 'true'
-        run: gh workflow run python-ci.yml --ref "$HEAD_REF"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-
-      - name: Run crf-deps on the fix-up commit
-        if: steps.push.outputs.crf_deps == 'true'
-        run: gh workflow run crf-deps.yml --ref "$HEAD_REF"
+      # The fix-up push starts no CI by itself (see header); dispatch ci-gate so
+      # the required "CI Gate" check runs on the fix-up commit.
+      - name: Run CI Gate on the fix-up commit
+        if: steps.push.outputs.python_ci == 'true' || steps.push.outputs.crf_deps == 'true'
+        run: gh workflow run ci-gate.yml --ref "$HEAD_REF"
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
