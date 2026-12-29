@@ -133,6 +133,11 @@ filterwarnings = [
     "ignore:GOOGLE_GENAI_USE_VERTEXAI is deprecated:DeprecationWarning",
     "ignore:\\[EXPERIMENTAL\\]:UserWarning",
     "ignore::pydantic.warnings.PydanticDeprecatedSince212:(agentplatform|vertexai)\\._genai\\.",
+    # ADK 2.17.1's AgentTool.run_async passes plugins= to _NestedRunner
+    # (google/adk/tools/agent_tool.py:348) and Runner._resolve_app emits the
+    # warning without stacklevel, so this suppresses that google.adk.runners
+    # deprecation warning for any caller.
+    "ignore:The `plugins` argument is deprecated\\. Please use the `app` argument to provide plugins instead\\.:DeprecationWarning:google\\.adk\\.runners",
 ]
 
 [tool.ruff]
