@@ -140,10 +140,11 @@ def test_serving_dockerfile_matches_cpr_sdk_contract():
 def test_serving_requirements_pin_cpr_server():
     reqs = (BANDIT_DIRS["bandit_serving"] / "requirements.txt").read_text()
     lines = {ln.strip() for ln in reqs.splitlines()}
-    assert "google-cloud-aiplatform[prediction]==2.4.0" in lines
+    assert "google-cloud-storage==3.18.2" in lines
+    assert "google-cloud-aiplatform[prediction]==2.13.0" in lines
     assert "protobuf==6.33.6" in lines
     # the traffic job's runtime deps (BigQuery writer, local-URL client)
-    assert "google-cloud-bigquery==3.46.1" in lines
+    assert "google-cloud-bigquery==3.47.2" in lines
     assert "requests==2.34.2" in lines
 
 

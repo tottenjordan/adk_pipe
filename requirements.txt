@@ -32,7 +32,7 @@ attrs==26.1.0
     #   referencing
 authlib==1.10.0
     # via google-adk
-certifi==2026.10.18
+certifi==2026.11.20
     # via
     #   google-cloud-aiplatform
     #   httpcore
@@ -72,11 +72,9 @@ google-api-core==2.34.0
     # via
     #   a2a-sdk
     #   google-cloud-aiplatform
-    #   google-cloud-appengine-logging
     #   google-cloud-bigquery
     #   google-cloud-core
     #   google-cloud-discoveryengine
-    #   google-cloud-logging
     #   google-cloud-modelarmor
     #   google-cloud-resource-manager
     #   google-cloud-run
@@ -88,23 +86,17 @@ google-auth==2.63.7
     #   google-adk
     #   google-api-core
     #   google-cloud-aiplatform
-    #   google-cloud-appengine-logging
     #   google-cloud-bigquery
     #   google-cloud-core
     #   google-cloud-discoveryengine
-    #   google-cloud-logging
     #   google-cloud-modelarmor
     #   google-cloud-resource-manager
     #   google-cloud-run
     #   google-cloud-storage
     #   google-cloud-texttospeech
     #   google-genai
-google-cloud-aiplatform==2.4.0
+google-cloud-aiplatform==2.13.0
     # via adk-pipe
-google-cloud-appengine-logging==1.10.0
-    # via google-cloud-logging
-google-cloud-audit-log==0.6.2
-    # via google-cloud-logging
 google-cloud-bigquery==3.47.2
     # via
     #   adk-pipe
@@ -112,14 +104,9 @@ google-cloud-bigquery==3.47.2
 google-cloud-core==2.7.0
     # via
     #   google-cloud-bigquery
-    #   google-cloud-logging
     #   google-cloud-storage
 google-cloud-discoveryengine==0.20.9
     # via adk-pipe
-google-cloud-logging==3.16.3
-    # via
-    #   google-cloud-aiplatform
-    #   opentelemetry-exporter-gcp-logging
 google-cloud-modelarmor==0.7.5
     # via adk-pipe
 google-cloud-resource-manager==1.18.0
@@ -149,7 +136,6 @@ googleapis-common-protos==1.75.4
     # via
     #   a2a-sdk
     #   google-api-core
-    #   google-cloud-audit-log
     #   grpc-google-iam-v1
     #   grpcio-status
     #   opentelemetry-exporter-otlp-proto-http
@@ -158,15 +144,12 @@ graphviz==0.21
 grpc-google-iam-v1==0.14.5
     # via
     #   google-cloud-discoveryengine
-    #   google-cloud-logging
     #   google-cloud-resource-manager
     #   google-cloud-run
 grpcio==1.84.0
     # via
     #   google-api-core
-    #   google-cloud-appengine-logging
     #   google-cloud-discoveryengine
-    #   google-cloud-logging
     #   google-cloud-modelarmor
     #   google-cloud-resource-manager
     #   google-cloud-run
@@ -219,20 +202,15 @@ opentelemetry-api==1.45.2
     # via
     #   fastapi
     #   google-adk
-    #   google-cloud-logging
-    #   opentelemetry-exporter-gcp-logging
     #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-instrumentation
     #   opentelemetry-instrumentation-google-genai
     #   opentelemetry-instrumentation-grpc
     #   opentelemetry-instrumentation-httpx
-    #   opentelemetry-resourcedetector-gcp
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
     #   opentelemetry-util-genai
-opentelemetry-exporter-gcp-logging==1.15.0a0
-    # via google-cloud-aiplatform
 opentelemetry-exporter-http-transport==0.66b2
     # via opentelemetry-exporter-otlp-proto-http
 opentelemetry-exporter-otlp-common==0.66b2
@@ -259,16 +237,12 @@ opentelemetry-proto==1.45.2
     # via
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-resourcedetector-gcp==1.14.0
-    # via opentelemetry-exporter-gcp-logging
 opentelemetry-sdk==1.45.2
     # via
     #   google-adk
     #   google-cloud-aiplatform
-    #   opentelemetry-exporter-gcp-logging
     #   opentelemetry-exporter-otlp-common
     #   opentelemetry-exporter-otlp-proto-http
-    #   opentelemetry-resourcedetector-gcp
 opentelemetry-semantic-conventions==0.66b2
     # via
     #   opentelemetry-instrumentation
@@ -300,9 +274,7 @@ proto-plus==1.28.4
     # via
     #   google-api-core
     #   google-cloud-aiplatform
-    #   google-cloud-appengine-logging
     #   google-cloud-discoveryengine
-    #   google-cloud-logging
     #   google-cloud-modelarmor
     #   google-cloud-resource-manager
     #   google-cloud-run
@@ -312,10 +284,7 @@ protobuf==6.33.6
     #   a2a-sdk
     #   google-api-core
     #   google-cloud-aiplatform
-    #   google-cloud-appengine-logging
-    #   google-cloud-audit-log
     #   google-cloud-discoveryengine
-    #   google-cloud-logging
     #   google-cloud-modelarmor
     #   google-cloud-resource-manager
     #   google-cloud-run
@@ -367,7 +336,6 @@ requests==2.34.2
     #   markdown-pdf
     #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
-    #   opentelemetry-resourcedetector-gcp
 rpds-py==2026.6.3
     # via
     #   jsonschema
@@ -399,7 +367,6 @@ typing-extensions==4.16.0
     #   google-genai
     #   grpcio
     #   opentelemetry-api
-    #   opentelemetry-exporter-gcp-logging
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions

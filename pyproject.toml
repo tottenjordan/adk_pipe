@@ -14,7 +14,7 @@ dependencies = [
     # aiohttp: TimeoutRetryingGemini relies on genai's aiohttp async client.
     # Held <3.0.0: google-cloud-aiplatform (including 2.13.0) caps google-genai <3.0.0.
     "google-genai[aiohttp]>=2.34.0,<3.0.0",
-    "google-cloud-aiplatform[agent-engines]>=2.4.0,<3.0.0",
+    "google-cloud-aiplatform[agent-engines]>=2.13.0,<3.0.0",
     # The `eval` extra (scipy/scikit-learn/litellm/pandas/nltk via
     # aiplatform[evaluation]) is not needed at runtime: it lives in the `eval`
     # dependency group below, so it never ships to Agent Engine or the api image.
@@ -83,7 +83,7 @@ package = true
 # (tests/test_dependency_groups.py). Re-add google-adk[eval] once it allows 2.x.
 eval = [
     "gepa>=0.1",
-    "google-cloud-aiplatform[agent-engines,evaluation]>=2.4.0,<3.0.0",
+    "google-cloud-aiplatform[agent-engines,evaluation]>=2.13.0,<3.0.0",
     "google-cloud-texttospeech>=2.37",
     "jinja2>=3.1.4,<4",
     "nltk!=3.10.1",
