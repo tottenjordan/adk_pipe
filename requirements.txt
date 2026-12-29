@@ -58,7 +58,7 @@ distro==1.9.0
     # via google-genai
 docstring-parser==0.18.0
     # via google-cloud-aiplatform
-fastapi==0.168.4
+fastapi==0.168.5
     # via
     #   adk-pipe
     #   google-adk
