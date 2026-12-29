@@ -30,7 +30,7 @@
 
 - Modify: `frontend/package-lock.json`
 
-1. Run `npm --prefix frontend update --package-lock-only --registry=https://registry.npmjs.org typescript-eslint` so `@typescript-eslint/typescript-estree` (`8.75.0`) pulls `minimatch >= 11.0.8` instead of vulnerable `10.2.4`.
+1. Run `npm --prefix frontend update --package-lock-only --registry=https://registry.npmjs.org typescript-eslint` so `@typescript-eslint/typescript-estree` (`8.79.0`) pulls `minimatch` `11.0.30` instead of vulnerable `10.2.4`.
 2. Verify zero Airlock URLs, run `npm ci`, `npm run lint`, `npm test`, and `npm run build`, open PR.
 
 ### Task 4 (Wave 2, PR 3 — `chore/upgrade-aiplatform-litellm`): Upgrade `google-cloud-aiplatform` (`2.13.0`), `litellm`, and Bandit Pins
@@ -49,7 +49,7 @@
 - Modify: `pyproject.toml`
 - Create: `docs/plans/2026-12-29-security-and-hygiene-cleanup.md`
 
-1. Add a module-scoped `filterwarnings` entry in `pyproject.toml` targeting `google.adk.runners` for ADK 2.17.1's `AgentTool.run_async(..., plugins=...)` deprecation warning, verify `0 warnings` and mutation check confirming first-party warnings still surface, lint Markdown, open PR.
+1. Add a `google.adk.runners`-scoped `filterwarnings` entry in `pyproject.toml` for `Runner._resolve_app`'s upstream ADK 2.17.1 `AgentTool.run_async(..., plugins=...)` deprecation warning, verify `0 warnings` cleanly, lint Markdown, open PR.
 
 ### Task 6 (Waves 3–4): Merge Green PRs, Verify Local `main`, and Deploy Updated Services
 
