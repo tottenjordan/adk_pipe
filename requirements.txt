@@ -6,7 +6,7 @@ absl-py==2.5.1
     # via adk-pipe
 aiohappyeyeballs==2.7.1
     # via aiohttp
-aiohttp==3.14.3
+aiohttp==3.14.4
     # via
     #   google-cloud-aiplatform
     #   google-genai
